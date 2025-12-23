@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+
+{% block title %}支付 - 4S店汽车销售系统{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <div class="payment-header">
+        <h1>确认支付</h1>
+        <p>请选择支付方式完成购买</p>
+    </div>
+    
+    <div class="payment-summary">
+        <h2>订单信息</h2>
+        <div class="order-info">
+            <div class="order-item">
+                <img src="{{ car.image }}" alt="{{ car.brand }} {{ car.model }}" class="car-image">
+                <div class="car-details">
+                    <h3>{{ car.brand }} {{ car.model }}</h3>
+                    <p>{{ car.year }} | {{ car.color }}</p>
+                </div>
+            </div>
+            <div class="order-price">
+                <span>总价：</span>
+                <strong>¥{{ sale.sale_price }}</strong>
+            </div>
+        </div>
+    </div>
+    
+    <div class="payment-methods">
+        <h2>支付方式</h2>
+        <form action="{{ url_for('main.process_payment', sale_id=sale.id) }}" method="POST">
+            <div class="payment-method">
+                <input type="radio" id="alipay" name="payment_method" value="alipay" checked>
+                <label for="alipay">
+                    <i class="fa-brands fa-alipay" style="color: #1677FF;"></i>
+                    <span>支付宝</span>
+                </label>
+            </div>
+            
+            <div class="payment-method">
+                <input type="radio" id="wechat" name="payment_method" value="wechat">
+                <label for="wechat">
+                    <i class="fa-brands fa-weixin" style="color: #07C160;"></i>
+                    <span>微信支付</span>
+                </label>
+            </div>
+            
+            <div class="payment-method">
+                <input type="radio" id="credit_card" name="payment_method" value="credit_card">
+                <label for="credit_card">
+                    <i class="fa-solid fa-credit-card" style="color: #FF6B35;"></i>
+                    <span>信用卡</span>
+                </label>
+            </div>
+            
+            <div class="payment-button">
+                <button type="submit" class="btn-primary">确认支付</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.payment-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.payment-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.payment-header h1 {
+    color: #333;
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.payment-summary {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+}
+
+.payment-summary h2 {
+    color: #333;
+    font-size: 18px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.order-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.order-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.car-image {
+    width: 100px;
+    height: 75px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.car-details h3 {
+    color: #333;
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.car-details p {
+    color: #666;
+    font-size: 14px;
+    margin: 0;
+}
+
+.order-price {
+    font-size: 18px;
+}
+
+.order-price strong {
+    color: #FF4757;
+    font-size: 24px;
+}
+
+.payment-methods {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.payment-methods h2 {
+    color: #333;
+    font-size: 18px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.payment-method {
+    margin-bottom: 20px;
+}
+
+.payment-method input[type="radio"] {
+    display: none;
+}
+
+.payment-method label {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    border: 2px solid #eee;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.payment-method label:hover {
+    border-color: #17a2b8;
+}
+
+.payment-method input[type="radio"]:checked + label {
+    border-color: #17a2b8;
+    background-color: rgba(23, 162, 184, 0.1);
+}
+
+.payment-method i {
+    font-size: 24px;
+}
+
+.payment-method span {
+    font-size: 16px;
+    color: #333;
+}
+
+.payment-button {
+    margin-top: 30px;
+}
+
+.payment-button .btn-primary {
+    width: 100%;
+    padding: 15px;
+    font-size: 18px;
+    font-weight: 700;
+    background-color: #FF4757;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.payment-button .btn-primary:hover {
+    background-color: #FF3742;
+}
+
+/* 手机端样式 */
+@media (max-width: 768px) {
+    .payment-container {
+        padding: 10px;
+    }
+    
+    .payment-header h1 {
+        font-size: 20px;
+    }
+    
+    .order-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    .order-item {
+        width: 100%;
+    }
+    
+    .car-image {
+        width: 80px;
+        height: 60px;
+    }
+    
+    .car-details h3 {
+        font-size: 14px;
+    }
+    
+    .order-price {
+        width: 100%;
+        text-align: right;
+    }
+    
+    .order-price strong {
+        font-size: 20px;
+    }
+}
+</style>
+{% endblock %}

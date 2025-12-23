@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}添加品牌故事 - 4S店汽车销售系统{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-sidebar">
+        <h2><i class="fa-solid fa-car"></i> 管理员面板</h2>
+        <ul>
+            <li><a href="{{ url_for('admin.admin_dashboard') }}"><i class="fa-solid fa-gauge-high"></i> 仪表盘</a></li>
+            <li><a href="{{ url_for('admin.admin_cars') }}"><i class="fa-solid fa-car-side"></i> 车辆管理</a></li>
+            <li><a href="{{ url_for('admin.admin_stories') }}" class="active"><i class="fa-solid fa-book"></i> 品牌故事管理</a></li>
+            <li><a href="{{ url_for('admin.admin_sales') }}"><i class="fa-solid fa-receipt"></i> 销售记录</a></li>
+            <li><a href="{{ url_for('admin.admin_logistics') }}"><i class="fa-solid fa-truck-fast"></i> 物流管理</a></li>
+        </ul>
+    </div>
+    
+    <div class="admin-content">
+        <div class="admin-header">
+            <h1><i class="fa-solid fa-plus-circle"></i> 添加品牌故事</h1>
+            <p class="welcome-message">创建新的品牌故事，与用户分享品牌文化和价值。</p>
+        </div>
+        
+        <div class="dashboard-section">
+            <form action="{{ url_for('admin.add_story') }}" method="POST" class="add-story-form">
+                <div class="form-group">
+                    <label for="title">故事标题 <span class="required">*</span></label>
+                    <input type="text" id="title" name="title" required placeholder="请输入故事标题">
+                </div>
+                
+                <div class="form-group">
+                    <label for="content">故事内容 <span class="required">*</span></label>
+                    <textarea id="content" name="content" rows="10" required placeholder="请输入故事内容"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="author">作者</label>
+                    <input type="text" id="author" name="author" placeholder="请输入作者姓名（默认为管理员）">
+                </div>
+                
+                <div class="form-group">
+                    <label for="is_active">状态</label>
+                    <select id="is_active" name="is_active">
+                        <option value="true" selected>活跃</option>
+                        <option value="false">停用</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <a href="{{ url_for('admin.admin_stories') }}" class="btn-cancel">取消</a>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.add-story-form {
+    max-width: 800px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #495057;
+}
+
+.required {
+    color: #dc3545;
+}
+
+.form-group input[type="text"],
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+}
+
+.form-group input[type="text"]:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #17a2b8;
+    box-shadow: 0 0 0 0.2rem rgba(23, 162, 184, 0.25);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 200px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.btn-cancel {
+    display: inline-block;
+    background-color: #6c757d;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+
+.btn-cancel:hover {
+    background-color: #5a6268;
+}
+
+@media (max-width: 768px) {
+    .add-story-form {
+        max-width: 100%;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn-cancel,
+    .btn-primary {
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}

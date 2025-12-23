@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="payment-success-container">
+    <div class="success-icon">
+        <i class="fa-solid fa-check-circle"></i>
+    </div>
+    
+    <h1>支付成功！</h1>
+    <p>您的订单已成功支付，我们将尽快为您安排发货。</p>
+    
+    <div class="order-summary">
+        <h2>订单信息</h2>
+        <div class="order-details">
+            <div class="detail-item">
+                <span class="label">订单编号：</span>
+                <span class="value">{{ sale.id }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="label">车辆信息：</span>
+                <span class="value">{{ car.brand }} {{ car.model }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="label">购买日期：</span>
+                <span class="value">{{ sale.sale_date.strftime('%Y-%m-%d %H:%M') }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="label">支付金额：</span>
+                <span class="value price">¥{{ sale.sale_price }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="label">支付方式：</span>
+                <span class="value">{{ payment.payment_method }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="label">交易流水号：</span>
+                <span class="value">{{ payment.transaction_id }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="logistics-info">
+        <h2>物流信息</h2>
+        <div class="logistics-details">
+            <div class="detail-item">
+                <span class="label">收货地址：</span>
+                <span class="value">{{ logistics.shipping_address }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="label">物流状态：</span>
+                <span class="value status-{{ logistics.status }}">
+                    {% if logistics.status == 'pending_shipment' %}待出货{% elif logistics.status == 'shipped' %}已出货{% endif %}
+                </span>
+            </div>
+            <div class="detail-item">
+                <span class="label">预计送达：</span>
+                <span class="value">{{ logistics.estimated_delivery.strftime('%Y-%m-%d') }}</span>
+            </div>
+            {% if logistics.tracking_number %}
+            <div class="detail-item">
+                <span class="label">物流单号：</span>
+                <span class="value">{{ logistics.tracking_number }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="actions">
+        <a href="{{ url_for('cars.cars') }}" class="btn btn-primary">查看更多车辆</a>
+        <a href="{{ url_for('main.index') }}" class="btn btn-secondary">返回首页</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+.payment-success-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    text-align: center;
+}
+
+.success-icon {
+    font-size: 80px;
+    color: #28a745;
+    margin-bottom: 20px;
+}
+
+.payment-success-container h1 {
+    color: #333;
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.payment-success-container p {
+    color: #666;
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+}
+
+.order-summary, .logistics-info {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 30px;
+    text-align: left;
+}
+
+.order-summary h2, .logistics-info h2 {
+    color: #333;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 10px;
+}
+
+.order-details, .logistics-details {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: white;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.detail-item .label {
+    font-weight: bold;
+    color: #555;
+    font-size: 14px;
+}
+
+.detail-item .value {
+    color: #333;
+    font-size: 14px;
+}
+
+.detail-item .price {
+    color: #dc3545;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.status-pending_shipment {
+    color: #ffc107;
+    font-weight: bold;
+}
+
+.status-shipped {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .payment-success-container {
+        padding: 15px;
+    }
+    
+    .payment-success-container h1 {
+        font-size: 1.8rem;
+    }
+    
+    .payment-success-container p {
+        font-size: 1rem;
+    }
+    
+    .order-summary h2, .logistics-info h2 {
+        font-size: 1.3rem;
+    }
+    
+    .detail-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+    
+    .detail-item .label {
+        font-size: 13px;
+    }
+    
+    .detail-item .value {
+        font-size: 13px;
+    }
+    
+    .actions {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .success-icon {
+        font-size: 60px;
+    }
+    
+    .payment-success-container h1 {
+        font-size: 1.5rem;
+    }
+    
+    .order-summary, .logistics-info {
+        padding: 15px;
+    }
+    
+    .order-summary h2, .logistics-info h2 {
+        font-size: 1.2rem;
+    }
+}
+</style>
+{% endblock %}

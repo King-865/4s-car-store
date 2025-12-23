@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="ai-assistant-container" exmid="ai-assistant">
+    <h1><i class="fa-solid fa-robot"></i> AI智能助手</h1>
+    <p class="ai-description">您好！我是您的专属AI智能助手，随时为您解答关于选车、购车、保养、品牌等方面的问题。</p>
+    
+    <div class="ai-features">
+        <div class="feature-item">
+            <i class="fa-solid fa-car"></i>
+            <span>选车建议</span>
+        </div>
+        <div class="feature-item">
+            <i class="fa-solid fa-dollar-sign"></i>
+            <span>预算分析</span>
+        </div>
+        <div class="feature-item">
+            <i class="fa-solid fa-wrench"></i>
+            <span>车辆保养</span>
+        </div>
+        <div class="feature-item">
+            <i class="fa-solid fa-building"></i>
+            <span>品牌介绍</span>
+        </div>
+    </div>
+    
+    <div class="ai-chat-section">
+        <div id="chat-messages" class="chat-messages">
+            <!-- AI欢迎消息 -->
+            <div class="ai-message">
+                <div class="message-content">
+                    <p>您好！我是您的AI智能助手。请问有什么关于选车、购车、保养或品牌方面的问题需要帮助吗？</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-input-container" style="display: flex !important; padding: 15px; gap: 10px; background: #f8fafc;">
+            <textarea id="user-input" name="user_input" placeholder="请输入您的问题..." style="flex: 1 !important; padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px; resize: none; font-family: 'Microsoft YaHei', sans-serif; font-size: 16px; height: 70px !important; display: block !important;"></textarea>
+            <button id="send-btn" class="btn btn-primary" style="display: flex !important; align-items: center; gap: 8px; padding: 0 20px; height: 70px; white-space: nowrap;">
+                <i class="fa-solid fa-paper-plane"></i> 发送
+            </button>
+        </div>
+        
+        <!-- 加载状态 -->
+        <div id="loading" class="loading" style="display: none;">
+            <i class="fa-solid fa-spinner fa-spin"></i> AI正在思考...
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const sendBtn = document.getElementById('send-btn');
+        const userInput = document.getElementById('user-input');
+        const chatMessages = document.getElementById('chat-messages');
+        const loading = document.getElementById('loading');
+        
+        // 发送消息
+        function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+            
+            // 添加用户消息到聊天记录
+            const userMessageDiv = document.createElement('div');
+            userMessageDiv.className = 'user-message';
+            userMessageDiv.innerHTML = `
+                <div class="message-content">
+                    <p>${message}</p>
+                </div>
+            `;
+            chatMessages.appendChild(userMessageDiv);
+            
+            // 清空输入框并滚动到底部
+            userInput.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // 显示加载状态
+            loading.style.display = 'block';
+            
+            // 发送请求到服务器
+            const askAiUrl = '/ask_ai';
+            console.log('Sending request to:', askAiUrl);
+            console.log('Message:', message);
+            fetch(askAiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({
+                    'user_input': message
+                })
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                // 隐藏加载状态
+                loading.style.display = 'none';
+                
+                // 添加AI响应到聊天记录
+                const aiMessageDiv = document.createElement('div');
+                aiMessageDiv.className = 'ai-message';
+                
+                if (data.success) {
+                    aiMessageDiv.innerHTML = `
+                        <div class="message-content">
+                            <p>${data.response}</p>
+                        </div>
+                    `;
+                } else {
+                    aiMessageDiv.innerHTML = `
+                        <div class="message-content">
+                            <p class="error">${data.message}</p>
+                        </div>
+                    `;
+                }
+                
+                chatMessages.appendChild(aiMessageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            })
+            .catch(error => {
+                // 隐藏加载状态
+                loading.style.display = 'none';
+                
+                // 显示错误消息
+                const aiMessageDiv = document.createElement('div');
+                aiMessageDiv.className = 'ai-message';
+                aiMessageDiv.innerHTML = `
+                    <div class="message-content">
+                        <p class="error">很抱歉，AI服务暂时不可用，请稍后再试。</p>
+                    </div>
+                `;
+                
+                chatMessages.appendChild(aiMessageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            });
+        }
+        
+        // 点击发送按钮
+        sendBtn.addEventListener('click', function() {
+            console.log('发送按钮被点击');
+            sendMessage();
+        });
+        
+        // 按Enter键发送消息（Shift+Enter换行）
+        userInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                console.log('Enter键被按下，发送消息');
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    });
+</script>
+{% endblock %}

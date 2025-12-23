@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block title %}添加车辆 - 管理员面板{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-sidebar">
+        <h2><i class="fa-solid fa-car"></i> 管理员面板</h2>
+        <ul>
+            <li><a href="{{ url_for('admin.admin_dashboard') }}"><i class="fa-solid fa-gauge-high"></i> 仪表盘</a></li>
+            <li><a href="{{ url_for('admin.admin_cars') }}" class="active"><i class="fa-solid fa-car-side"></i> 车辆管理</a></li>
+        </ul>
+    </div>
+    
+    <div class="admin-content">
+        <div class="admin-header">
+            <h1><i class="fa-solid fa-plus-circle"></i> 添加新车辆</h1>
+            <a href="{{ url_for('admin.admin_cars') }}" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i> 返回车辆列表
+            </a>
+        </div>
+        
+        <div class="form-container">
+            <form action="{{ url_for('admin.add_car') }}" method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="brand"><i class="fa-solid fa-building"></i> 品牌:</label>
+                    <input type="text" id="brand" name="brand" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="model"><i class="fa-solid fa-car-front"></i> 型号:</label>
+                    <input type="text" id="model" name="model" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="year"><i class="fa-solid fa-calendar"></i> 年份:</label>
+                        <input type="text" id="year" name="year">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="color"><i class="fa-solid fa-palette"></i> 颜色:</label>
+                        <input type="text" id="color" name="color">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="price"><i class="fa-solid fa-yen-sign"></i> 价格:</label>
+                    <input type="text" id="price" name="price" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="status"><i class="fa-solid fa-toggle-on"></i> 状态:</label>
+                    <select id="status" name="status">
+                        <option value="available">上架</option>
+                        <option value="unavailable">下架</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="image"><i class="fa-solid fa-image"></i> 车辆图片:</label>
+                    <input type="file" id="image" name="image" accept="image/*">
+                    <small>支持的格式: png, jpg, jpeg, gif</small>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit"><i class="fa-solid fa-check"></i> 保存车辆</button>
+                    <a href="{{ url_for('admin.admin_cars') }}" class="btn-cancel"><i class="fa-solid fa-times"></i> 取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-container {
+    display: flex;
+    min-height: 80vh;
+}
+
+.admin-sidebar {
+    width: 250px;
+    background-color: #333;
+    color: white;
+    padding: 20px;
+}
+
+.admin-sidebar h2 {
+    margin-top: 0;
+    margin-bottom: 30px;
+    color: #f8f9fa;
+}
+
+.admin-sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.admin-sidebar li {
+    margin-bottom: 10px;
+}
+
+.admin-sidebar a {
+    color: #ddd;
+    text-decoration: none;
+    display: block;
+    padding: 10px 15px;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+}
+
+.admin-sidebar a:hover,
+.admin-sidebar a.active {
+    background-color: #555;
+    color: white;
+}
+
+.admin-content {
+    flex: 1;
+    padding: 30px;
+    background-color: #f8f9fa;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.admin-header h1 {
+    margin: 0;
+    color: #333;
+}
+
+.btn-back {
+    background-color: #6c757d;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.3s;
+}
+
+.btn-back:hover {
+    background-color: #5a6268;
+}
+
+.form-container {
+    background-color: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #495057;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.form-group input[type="file"] {
+    padding: 8px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+}
+
+.form-group small {
+    display: block;
+    margin-top: 5px;
+    color: #6c757d;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.form-row .form-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.btn-submit {
+    background-color: #28a745;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-submit:hover {
+    background-color: #218838;
+}
+
+.btn-cancel {
+    background-color: #6c757d;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-cancel:hover {
+    background-color: #5a6268;
+}
+
+@media (max-width: 768px) {
+    .admin-container {
+        flex-direction: column;
+    }
+    
+    .admin-sidebar {
+        width: 100%;
+        padding: 15px;
+    }
+    
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+}
+</style>
+{% endblock %}

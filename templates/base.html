@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}4S店销售系统{% endblock %}</title>
+
+    <!-- 引入图标库（Font Awesome） -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Swiper CSS -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+/>
+
+    <!-- 自定义样式 -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h1><i class="fa-solid fa-car"></i> 4S店汽车销售系统</h1>
+            </div>
+            <div class="nav-clock">
+                <i class="fa-solid fa-clock"></i>
+                <span id="current-time"></span>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('main.index') }}"><i class="fa-solid fa-house"></i> 首页</a>
+                <a href="{{ url_for('main.about') }}"><i class="fa-solid fa-info-circle"></i> 关于我们</a>
+                {% if not logged_in or user.role != 'manager' %}
+                    <a href="{{ url_for('main.contact') }}"><i class="fa-solid fa-envelope"></i> 联系我们</a>
+                {% endif %}
+                {% if logged_in %}
+                    <a href="{{ url_for('cars.cars') }}"><i class="fa-solid fa-car-side"></i> 车辆展示</a>
+                <a href="{{ url_for('main.stories') }}"><i class="fa-solid fa-book"></i> 品牌故事</a>
+                <a href="{{ url_for('main.ai_assistant') }}"><i class="fa-solid fa-robot"></i> AI智能</a>
+                    {% if user.role == 'manager' %}
+                        <a href="{{ url_for('admin.admin_dashboard') }}" class="admin-link"><i class="fa-solid fa-gauge-high"></i> 管理仪表盘</a>
+                    {% endif %}
+                    <a href="{{ url_for('user.profile') }}"><i class="fa-solid fa-user"></i> 我的资料</a>
+                    <a href="{{ url_for('main.cookie_info') }}"><i class="fa-solid fa-cookie-bite"></i> Cookie信息</a>
+                    <span class="user-info"><i class="fa-solid fa-user-circle"></i> 欢迎, {{ user.full_name }}</span>
+                    <a href="{{ url_for('auth.logout') }}" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> 退出</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}"><i class="fa-solid fa-right-to-bracket"></i> 登录</a>
+                    <a href="{{ url_for('auth.register') }}"><i class="fa-solid fa-user-plus"></i> 注册</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2024 4S店汽车销售系统 - Cookie应用演示</p>
+        </div>
+    </footer>
+
+    <!-- Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <script>
+    const swiper = new Swiper(".mySwiper", {
+        slidesPerView: 3,            // 每屏显示3个卡片
+        spaceBetween: 30,            // 卡片间距
+        loop: true,                  // 循环播放
+        centeredSlides: false,       // 不居中（左右对齐）
+        autoplay: {
+            delay: 3500,             // 自动轮播间隔
+            disableOnInteraction: false,
+        },
+        pagination: {
+            el: ".swiper-pagination",
+            clickable: true,
+        },
+        navigation: {
+            nextEl: ".swiper-button-next",
+            prevEl: ".swiper-button-prev",
+        },
+        breakpoints: {               // 响应式
+            1024: { slidesPerView: 3 },
+            768: { slidesPerView: 2 },
+            480: { slidesPerView: 1 },
+        },
+    });
+</script>
+
+    <script src="/static/js/script.js"></script>
+    
+    <script>
+    // 实时更新时间和日期
+    function updateTime() {
+        const now = new Date();
+        const options = {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        };
+        const timeString = now.toLocaleString('zh-CN', options);
+        document.getElementById('current-time').textContent = timeString;
+    }
+    
+    // 初始化时间显示
+    updateTime();
+    // 每秒更新一次
+    setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>

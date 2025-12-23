@@ -1,0 +1,82 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}用户联系信息{% endblock %}
+
+{% block content %}
+<h1 class="page-title">用户联系信息</h1>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>姓名</th>
+                <th>邮箱</th>
+                <th>主题</th>
+                <th>留言内容</th>
+                <th>提交时间</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for contact in contacts %}
+            <tr>
+                <td>{{ contact.name }}</td>
+                <td>{{ contact.email }}</td>
+                <td>{{ contact.subject }}</td>
+                <td class="message-cell">{{ contact.message }}</td>
+                <td>{{ contact.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="no-data">暂无用户联系信息</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .table-container {
+        margin: 20px 0;
+        overflow-x: auto;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .data-table th,
+    .data-table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .data-table th {
+        background-color: #f5f7fa;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .data-table tbody tr:hover {
+        background-color: #f9fafc;
+    }
+    
+    .message-cell {
+        max-width: 400px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .no-data {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+        font-style: italic;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="admin-sales-container">
+    <h1><i class="fa-solid fa-chart-bar"></i> 销售记录管理</h1>
+    
+    <div class="sales-stats">
+            <div class="stat-card">
+                <div class="stat-number">{{ sales|length }}</div>
+                <div class="stat-label">总销售记录</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">
+                    ¥{{ sales|selectattr('payment_record')|selectattr('payment_status', 'equalto', 'completed')|sum(attribute='sale_price', start=0) }}
+                </div>
+                <div class="stat-label">总销售额</div>
+            </div>
+        </div>
+    
+    <div class="sales-table-container">
+        <table class="sales-table">
+            <thead>
+                <tr>
+                    <th>销售日期</th>
+                    <th>车辆信息</th>
+                    <th>销售价格</th>
+                    <th>支付状态</th>
+                    <th>支付方式</th>
+                    <th>物流状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in sales %}
+                <tr>
+                    <td>{{ sale.sale_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ sale.car.brand }} {{ sale.car.model }}</td>
+                    <td>¥{{ sale.sale_price }}</td>
+                    <td>
+                        {% if sale.payment_record %}
+                            {% if sale.payment_record.payment_status == 'completed' %}
+                                <span class="status completed">已支付</span>
+                            {% else %}
+                                <span class="status pending">待支付</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="status pending">待支付</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if sale.payment_record %}
+                            {{ sale.payment_record.payment_method }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if sale.logistics_info %}
+                            {% if sale.logistics_info.status == 'pending_shipment' %}
+                                <span class="status pending">待出货</span>
+                            {% elif sale.logistics_info.status == 'shipped' %}
+                                <span class="status shipped">已出货</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="status pending">待出货</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin.admin_logistics') }}?sale_id={{ sale.id }}" class="btn btn-sm btn-primary">查看物流</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

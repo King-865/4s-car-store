@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Cookie 信息 - 汽车销售平台{% endblock %}
+{% block content %}
+<div class="container cookie-page">
+    <h2>🍪 Cookie 信息说明</h2>
+    <p>本系统使用 Cookie 来实现用户会话与登录状态管理。以下是系统使用 Cookie 的具体方式：</p>
+
+    <div class="cookie-steps">
+        <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+                <h4>创建会话</h4>
+                <p>当您登录时，系统会为您生成一个唯一的 <code>session_id</code> 存储在 Cookie 中。</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+                <h4>身份验证</h4>
+                <p>每次访问网站时，系统会根据 Cookie 中的 <code>session_id</code> 自动验证您的登录身份。</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+                <h4>记住我功能</h4>
+                <p>如果您勾选“记住我”，Cookie 将保存 30 天，否则 2 小时后自动过期。</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+                <h4>安全退出</h4>
+                <p>点击“退出登录”后，Cookie 会被立即清除，确保您的账户安全。</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cookie-display">
+        <h3>当前 Cookie 状态</h3>
+        <pre id="cookieBox"></pre>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("cookieBox").textContent = document.cookie || "无 Cookie 存储信息";
+});
+</script>
+{% endblock %}

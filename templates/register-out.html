@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}注册账户 - 4S店销售系统{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <h2>创建您的账户</h2>
+    <p>加入我们，体验智能汽车销售系统。</p>
+
+    {% if error %}
+    <div class="alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" class="auth-form">
+        <label>用户名</label>
+        <input type="text" name="username" required>
+
+        <label>全名</label>
+        <input type="text" name="full_name" required>
+
+        <label>密码</label>
+        <input type="password" name="password" required>
+
+        <label>确认密码</label>
+        <input type="password" name="confirm_password" required>
+
+        <button type="submit" class="btn btn-primary">注册</button>
+        <p class="auth-link">已有账户？<a href="{{ url_for('login') }}">立即登录</a></p>
+    </form>
+</div>
+{% endblock %}

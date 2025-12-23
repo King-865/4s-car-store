@@ -1,0 +1,405 @@
+{% extends 'base.html' %}
+
+{% block title %}品牌故事管理 - 4S店汽车销售系统{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-sidebar">
+        <h2><i class="fa-solid fa-car"></i> 管理员面板</h2>
+        <ul>
+            <li><a href="{{ url_for('admin.admin_dashboard') }}"><i class="fa-solid fa-gauge-high"></i> 仪表盘</a></li>
+            <li><a href="{{ url_for('admin.admin_cars') }}"><i class="fa-solid fa-car-side"></i> 车辆管理</a></li>
+            <li><a href="{{ url_for('admin.admin_stories') }}" class="active"><i class="fa-solid fa-book"></i> 品牌故事管理</a></li>
+            <li><a href="{{ url_for('admin.admin_sales') }}"><i class="fa-solid fa-receipt"></i> 销售记录</a></li>
+            <li><a href="{{ url_for('admin.admin_logistics') }}"><i class="fa-solid fa-truck-fast"></i> 物流管理</a></li>
+        </ul>
+    </div>
+    
+    <div class="admin-content">
+        <div class="admin-header">
+            <h1><i class="fa-solid fa-book"></i> 品牌故事管理</h1>
+            <p class="welcome-message">管理所有品牌故事，包括添加、编辑和删除功能。</p>
+        </div>
+        
+        <div class="dashboard-actions">
+            <div class="action-card">
+                <div class="action-icon"><i class="fa-solid fa-plus-circle"></i></div>
+                <div class="action-content">
+                    <h3>添加新品牌故事</h3>
+                    <p>创建新的品牌故事，与用户分享品牌文化和价值。</p>
+                    <a href="{{ url_for('admin.add_story') }}" class="btn-primary">立即添加</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-section">
+            <h2><i class="fa-solid fa-list"></i> 所有品牌故事</h2>
+            {% if stories %}
+                <table class="admin-stories-table">
+                    <thead>
+                        <tr>
+                            <th>标题</th>
+                            <th>作者</th>
+                            <th>发布日期</th>
+                            <th>点赞数</th>
+                            <th>收藏数</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for story in stories %}
+                        <tr>
+                            <td><strong>{{ story.title }}</strong></td>
+                            <td>{{ story.author }}</td>
+                            <td>{{ story.publish_date.strftime('%Y-%m-%d') if story.publish_date else '' }}</td>
+                            <td>{{ story.like_count }}</td>
+                            <td>{{ story.collection_count }}</td>
+                            <td>
+                                <span class="status-badge status-{{ 'active' if story.is_active else 'inactive' }}">
+                                    {% if story.is_active %}
+                                        活跃
+                                    {% else %}
+                                        停用
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{{ url_for('admin.edit_story', story_id=story.id) }}" class="btn-edit-small" title="编辑"><i class="fa-solid fa-pen-to-square"></i></a>
+                                    <button class="btn-status-small" data-story-id="{{ story.id }}" data-action="{{ 'inactivate' if story.is_active else 'activate' }}" title="{{ '停用' if story.is_active else '启用' }}">
+                                        <i class="fa-solid fa-{{ 'eye-slash' if story.is_active else 'eye' }}"></i>
+                                    </button>
+                                    <button onclick="deleteStory('{{ story.id }}')" class="btn-delete-small" title="删除"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="no-data-small">
+                    <p>暂无品牌故事数据。</p>
+                    <a href="{{ url_for('admin.add_story') }}" class="btn-primary">添加第一个品牌故事</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 为所有状态切换按钮添加事件监听器
+    const statusButtons = document.querySelectorAll('.btn-status-small');
+    statusButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const storyId = this.dataset.storyId;
+            const action = this.dataset.action;
+            const statusText = action === 'activate' ? '启用' : '停用';
+            
+            if (confirm(`确定要${statusText}这个品牌故事吗？`)) {
+                fetch(`/admin/story/${storyId}/toggle_status`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('操作成功！');
+                        location.reload();
+                    } else {
+                        alert('操作失败：' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('操作失败，请稍后重试。');
+                });
+            }
+        });
+    });
+
+    // 删除故事函数
+    window.deleteStory = function(storyId) {
+        if (confirm('确定要删除这个品牌故事吗？删除后将无法恢复。')) {
+            fetch(`/admin/story/${storyId}/delete`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('删除成功！');
+                    location.reload();
+                } else {
+                    alert('删除失败：' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('操作失败，请稍后重试。');
+            });
+        }
+    }
+});
+</script>
+
+<style>
+.admin-stories-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 20px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.admin-stories-table th,
+.admin-stories-table td {
+    padding: 15px 20px;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.admin-stories-table th {
+    background-color: #007bff;
+    color: white;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 12px;
+}
+
+.admin-stories-table tbody tr {
+    transition: all 0.3s ease;
+}
+
+.admin-stories-table tbody tr:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.admin-stories-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-active {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.status-inactive {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn-edit-small,
+.btn-status-small,
+.btn-delete-small {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.btn-edit-small {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.btn-edit-small:hover {
+    background-color: #138496;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+}
+
+.btn-status-small {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.btn-status-small:hover {
+    background-color: #e0a800;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+}
+
+.btn-delete-small {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-delete-small:hover {
+    background-color: #c82333;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+/* 优化标题显示 */
+.admin-stories-table tbody td:first-child {
+    font-weight: 600;
+    color: #343a40;
+}
+
+/* 优化数据统计显示 */
+.admin-stories-table tbody td:nth-child(4),
+.admin-stories-table tbody td:nth-child(5) {
+    font-weight: 600;
+    color: #007bff;
+}
+
+/* 响应式设计 */
+@media (max-width: 992px) {
+    .admin-stories-table {
+        font-size: 13px;
+    }
+    
+    .admin-stories-table th,
+    .admin-stories-table td {
+        padding: 12px 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-stories-table {
+        font-size: 12px;
+        display: block;
+        overflow-x: auto;
+    }
+    
+    .admin-stories-table th,
+    .admin-stories-table td {
+        padding: 10px 12px;
+        white-space: nowrap;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .btn-edit-small,
+    .btn-status-small,
+    .btn-delete-small {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+}
+
+/* 优化操作按钮区域 */
+.dashboard-actions {
+    margin-bottom: 30px;
+}
+
+.action-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+}
+
+.action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 32px rgba(102, 126, 234, 0.4);
+}
+
+.action-card .action-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+    opacity: 0.9;
+}
+
+.action-card h3 {
+    margin-bottom: 10px;
+    font-size: 20px;
+}
+
+.action-card p {
+    margin-bottom: 20px;
+    opacity: 0.9;
+    line-height: 1.5;
+}
+
+.action-card .btn-primary {
+    background-color: white;
+    color: #667eea;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.action-card .btn-primary:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.3);
+}
+
+/* 优化空数据显示 */
+.no-data-small {
+    text-align: center;
+    padding: 60px 20px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.no-data-small p {
+    font-size: 16px;
+    color: #6c757d;
+    margin-bottom: 20px;
+}
+
+.no-data-small .btn-primary {
+    background-color: #007bff;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.no-data-small .btn-primary:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+</style>
+{% endblock %}

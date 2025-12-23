@@ -1,0 +1,447 @@
+{% extends 'base.html' %}
+
+{% block title %}车辆管理 - 管理员面板{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-sidebar">
+        <h2><i class="fa-solid fa-car"></i> 管理员面板</h2>
+        <ul>
+            <li><a href="{{ url_for('admin.admin_dashboard') }}"><i class="fa-solid fa-gauge-high"></i> 仪表盘</a></li>
+            <li><a href="{{ url_for('admin.admin_cars') }}" class="active"><i class="fa-solid fa-car-side"></i> 车辆管理</a></li>
+        </ul>
+    </div>
+    
+    <div class="admin-content">
+        <div class="admin-header">
+            <h1><i class="fa-solid fa-car-side"></i> 车辆管理</h1>
+            <a href="{{ url_for('admin.add_car') }}" class="btn-add">
+                <i class="fa-solid fa-plus"></i> 添加车辆
+            </a>
+        </div>
+        
+        <div class="cars-table-container">
+            {% if cars %}
+                <table class="cars-table">
+                    <thead>
+                        <tr>
+                            <th>图片</th>
+                            <th>品牌型号</th>
+                            <th>年份</th>
+                            <th>颜色</th>
+                            <th>价格</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for car in cars %}
+                        <tr data-car-id="{{ car.id }}">
+                            <td>
+                                {% if car.image %}
+                                    <img src="{{ car.image }}" alt="{{ car.brand }} {{ car.model }}" class="car-thumbnail">
+                                {% else %}
+                                    <div class="no-image">无图片</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ car.brand }} {{ car.model }}</td>
+                            <td>{{ car.year }}</td>
+                            <td>{{ car.color }}</td>
+                            <td>¥{{ car.price }}</td>
+                            <td>
+                                <span class="status-badge status-{{ car.status }}">
+                                    {% if car.status == 'available' %}
+                                        上架
+                                    {% elif car.status == 'unavailable' %}
+                                        下架
+                                    {% elif car.status == 'sold' %}
+                                        已售出
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td class="actions">
+                                <div class="btn-group">
+                                    <a href="{{ url_for('admin.edit_car', car_id=car.id) }}" class="btn-edit" title="编辑">
+                                        <i class="fa-solid fa-edit"></i>
+                                    </a>
+                                    {% if car.status != 'sold' %}
+                                    <button class="btn-toggle-status" title="{% if car.status == 'available' %}下架{% else %}上架{% endif %}"
+                                            data-car-id="{{ car.id }}"
+                                            data-current-status="{{ car.status }}">
+                                        <i class="fa-solid fa-{% if car.status == 'available' %}eye-slash{% else %}eye{% endif %}"></i>
+                                    </button>
+                                    {% endif %}
+                                    {% if car.status != 'sold' %}
+                                    <button class="btn-delete" title="删除"
+                                            data-car-id="{{ car.id }}"
+                                            data-car-name="{{ car.brand }} {{ car.model }}">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="no-data">
+                    <div class="no-data-icon"><i class="fa-solid fa-car-side"></i></div>
+                    <h3>暂无车辆数据</h3>
+                    <p>点击上方的"添加车辆"按钮添加您的第一辆车。</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// 切换车辆状态（上架/下架）
+const toggleStatusButtons = document.querySelectorAll('.btn-toggle-status');
+toggleStatusButtons.forEach(button => {
+    button.addEventListener('click', function() {
+        const carId = this.getAttribute('data-car-id');
+        const currentStatus = this.getAttribute('data-current-status');
+        const newStatusText = currentStatus === 'available' ? '下架' : '上架';
+        
+        if (confirm(`确定要将车辆${newStatusText}吗？`)) {
+            fetch(`/admin/car/${carId}/toggle_status`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 更新界面
+                    const row = document.querySelector(`tr[data-car-id="${carId}"]`);
+                    const statusBadge = row.querySelector('.status-badge');
+                    
+                    // 更新状态徽章
+                    statusBadge.className = `status-badge status-${data.new_status}`;
+                    statusBadge.textContent = data.new_status === 'available' ? '上架' : '下架';
+                    
+                    // 更新按钮图标和状态
+                    this.setAttribute('data-current-status', data.new_status);
+                    const icon = this.querySelector('i');
+                    icon.className = `fa-solid fa-${data.new_status === 'available' ? 'eye-slash' : 'eye'}`;
+                    this.setAttribute('title', data.new_status === 'available' ? '下架' : '上架');
+                    
+                    alert('状态更新成功！');
+                } else {
+                    alert('操作失败：' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('操作失败，请稍后重试');
+            });
+        }
+    });
+});
+
+// 删除车辆
+const deleteButtons = document.querySelectorAll('.btn-delete');
+deleteButtons.forEach(button => {
+    button.addEventListener('click', function() {
+        const carId = this.getAttribute('data-car-id');
+        const carName = this.getAttribute('data-car-name');
+        
+        if (confirm(`确定要删除车辆 "${carName}" 吗？此操作不可撤销。`)) {
+            fetch(`/admin/car/${carId}/delete`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 移除表格行
+                    const row = document.querySelector(`tr[data-car-id="${carId}"]`);
+                    row.remove();
+                    
+                    // 检查是否还有数据
+                    const tableBody = document.querySelector('.cars-table tbody');
+                    if (tableBody.children.length === 0) {
+                        // 如果没有数据了，显示无数据提示
+                        const tableContainer = document.querySelector('.cars-table-container');
+                        tableContainer.innerHTML = `
+                            <div class="no-data">
+                                <div class="no-data-icon"><i class="fa-solid fa-car-side"></i></div>
+                                <h3>暂无车辆数据</h3>
+                                <p>点击上方的"添加车辆"按钮添加您的第一辆车。</p>
+                            </div>
+                        `;
+                    }
+                    
+                    alert('车辆删除成功！');
+                } else {
+                    alert('操作失败：' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('操作失败，请稍后重试');
+            });
+        }
+    });
+});
+</script>
+
+<style>
+.admin-container {
+    display: flex;
+    min-height: 80vh;
+}
+
+.admin-sidebar {
+    width: 250px;
+    background-color: #333;
+    color: white;
+    padding: 20px;
+}
+
+.admin-sidebar h2 {
+    margin-top: 0;
+    margin-bottom: 30px;
+    color: #f8f9fa;
+}
+
+.admin-sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.admin-sidebar li {
+    margin-bottom: 10px;
+}
+
+.admin-sidebar a {
+    color: #ddd;
+    text-decoration: none;
+    display: block;
+    padding: 10px 15px;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+}
+
+.admin-sidebar a:hover,
+.admin-sidebar a.active {
+    background-color: #555;
+    color: white;
+}
+
+.admin-content {
+    flex: 1;
+    padding: 30px;
+    background-color: #f8f9fa;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.admin-header h1 {
+    margin: 0;
+    color: #333;
+}
+
+.btn-add {
+    background-color: #28a745;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.btn-add:hover {
+    background-color: #218838;
+}
+
+.cars-table-container {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    overflow-x: auto;
+}
+
+.cars-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.cars-table th,
+.cars-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.cars-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #495057;
+}
+
+.cars-table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.car-thumbnail {
+    max-width: 80px;
+    max-height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.no-image {
+    width: 80px;
+    height: 60px;
+    background-color: #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-available {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-unavailable {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.status-sold {
+    background-color: #e2e3e5;
+    color: #383d41;
+}
+
+.actions {
+    white-space: nowrap;
+}
+
+.btn-group {
+    display: flex;
+    gap: 5px;
+}
+
+.btn-group button,
+.btn-group a {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.3s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-edit {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.btn-edit:hover {
+    background-color: #138496;
+}
+
+.btn-toggle-status {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.btn-toggle-status:hover {
+    background-color: #e0a800;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-delete:hover {
+    background-color: #c82333;
+}
+
+.no-data {
+    text-align: center;
+    padding: 60px 20px;
+    color: #6c757d;
+}
+
+.no-data-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+.no-data h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: #495057;
+}
+
+.no-data p {
+    margin: 0;
+    font-size: 16px;
+}
+
+@media (max-width: 768px) {
+    .admin-container {
+        flex-direction: column;
+    }
+    
+    .admin-sidebar {
+        width: 100%;
+        padding: 15px;
+    }
+    
+    .admin-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+    
+    .cars-table {
+        font-size: 14px;
+    }
+    
+    .cars-table th,
+    .cars-table td {
+        padding: 8px 10px;
+    }
+    
+    .car-thumbnail,
+    .no-image {
+        max-width: 60px;
+        max-height: 45px;
+    }
+}
+</style>
+{% endblock %}

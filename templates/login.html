@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}用户登录 - 4S店销售系统{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-form">
+        <h2>用户登录</h2>
+        
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="username">用户名:</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">密码:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="remember_me" name="remember_me">
+                <label for="remember_me">记住我 (30天内自动登录)</label>
+                <small class="help-text">选择此项将在Cookie中存储更长的会话有效期</small>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">登录</button>
+        </form>
+        
+        <div class="auth-links">
+            <p>还没有账户? <a href="{{ url_for('auth.register') }}">立即注册</a></p>
+        </div>
+        
+        <div class="demo-accounts">
+            <h4>演示账户:</h4>
+            <p>用户名: <code>admin</code> | 密码: <code>admin123</code></p>
+        </div>
+    </div>
+    
+    <div class="auth-info">
+        <h3>Cookie在登录过程中的作用</h3>
+        <div class="cookie-steps">
+            <div class="step">
+                <span class="step-number">1</span>
+                <div class="step-content">
+                    <h4>用户登录</h4>
+                    <p>提交用户名和密码进行验证</p>
+                </div>
+            </div>
+            <div class="step">
+                <span class="step-number">2</span>
+                <div class="step-content">
+                    <h4>创建会话</h4>
+                    <p>服务器生成唯一的session_id并存储在服务器端</p>
+                </div>
+            </div>
+            <div class="step">
+                <span class="step-number">3</span>
+                <div class="step-content">
+                    <h4>设置Cookie</h4>
+                    <p>服务器通过Set-Cookie头部将session_id发送给浏览器</p>
+                </div>
+            </div>
+            <div class="step">
+                <span class="step-number">4</span>
+                <div class="step-content">
+                    <h4>自动验证</h4>
+                    <p>浏览器在后续请求中自动携带Cookie，服务器验证session_id</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

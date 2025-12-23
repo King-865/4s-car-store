@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <!-- 顶部欢迎部分 -->
+    <section class="hero">
+        <h2>欢迎来到4S店汽车销售管理系统</h2>
+        <p>专业的汽车销售解决方案，基于Cookie的会话管理演示系统</p>
+        
+        {% if not logged_in %}
+        <div class="auth-buttons">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary">立即登录</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-secondary">注册账户</a>
+        </div>
+        {% else %}
+        <div class="welcome-message">
+            <h3>您好, {{ user.full_name }}!</h3>
+            <p>您已成功登录，可以开始使用系统功能。</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- 🔹 视频展示区域 -->
+    <section class="video-showcase">
+        <div class="video-wrapper">
+            <video autoplay muted loop playsinline>
+                <source src="{{ url_for('static', filename='videos/showcase.mp4') }}" type="video/mp4">
+                您的浏览器不支持视频播放。
+            </video>
+            <div class="video-overlay"></div>
+            <div class="video-text">
+                <h2>智能汽车 · 智慧生活</h2>
+                <p>探索未来出行方式，让科技点亮你的驾驶体验</p>
+                <a href="{{ url_for('cars.cars') }}" class="btn btn-primary">立即选车</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 精选车辆展示 -->
+ <section class="featured-cars">
+    <h3><i class="fa-solid fa-star"></i> 精选车辆</h3>
+
+    <!-- Swiper 主容器 -->
+    <div class="swiper mySwiper">
+        <div class="swiper-wrapper">
+            {% for car in cars %}
+            <div class="swiper-slide">
+                <div class="car-card">
+                    <div class="car-image">
+                        <img src="{{ car.image or '/static/images/car-placeholder.jpg' }}" alt="{{ car.brand }} {{ car.model }}">
+                    </div>
+                    <div class="car-info">
+                        <h4>{{ car.brand }} {{ car.model }}</h4>
+                        <p>年份: {{ car.year }}</p>
+                        <p>颜色: {{ car.color }}</p>
+                        <p class="price">¥{{ car.price }}</p>
+                        {% if logged_in %}
+                        <button class="btn btn-buy" onclick="sellCar('{{ car.id }}')">
+                            <i class="fa-solid fa-cart-shopping"></i> 立即购买
+                        </button>
+                        {% else %}
+                        <button class="btn btn-disabled" disabled>请登录后购买</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- 左右导航箭头 -->
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+
+        <!-- 分页圆点 -->
+        <div class="swiper-pagination"></div>
+    </div>
+</section>
+
+
+    <!-- Cookie 应用演示 -->
+    <section class="cookie-demo">
+        <h3>Cookie应用演示</h3>
+        <div class="demo-info">
+            <p>本系统展示了Cookie在Web应用中的关键作用：</p>
+            <ul>
+                <li><strong>会话管理</strong>: 登录后生成会话ID存储在Cookie中</li>
+                <li><strong>身份验证</strong>: 每次请求自动验证Cookie中的会话</li>
+                <li><strong>状态保持</strong>: 浏览器关闭后仍保持登录状态(如果选择"记住我")</li>
+                <li><strong>安全退出</strong>: 退出时清除Cookie中的会话信息</li>
+            </ul>
+            <a href="{{ url_for('main.cookie_info') }}" class="btn btn-info">查看Cookie详细信息</a>
+        </div>
+    </section>
+</div>
+
+<script>
+function sellCar(carId) {
+    if (!confirm('确定要购买这辆车吗？')) return;
+    
+    fetch(`/api/car/${carId}/sell`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert(data.message);
+        if (data.success) location.reload();
+    })
+    .catch(error => alert('销售失败: ' + error));
+}
+</script>
+{% endblock %}

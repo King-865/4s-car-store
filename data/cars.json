@@ -1,0 +1,32 @@
+{
+  "cad18869-982f-46cc-aea6-e60380d99367": {
+    "id": "cad18869-982f-46cc-aea6-e60380d99367",
+    "brand": "宝马",
+    "model": "X5",
+    "year": "2024",
+    "color": "白色",
+    "price": "850000",
+    "status": "available",
+    "image": "/static/images/bmw-x5.jpg"
+  },
+  "23f90dd8-89b0-4ae2-83e5-f523e2dc1499": {
+    "id": "23f90dd8-89b0-4ae2-83e5-f523e2dc1499",
+    "brand": "奥迪",
+    "model": "A6L",
+    "year": "2024",
+    "color": "黑色",
+    "price": "450000",
+    "status": "available",
+    "image": "/static/images/audi-a6.jpg"
+  },
+  "c93504d9-eb01-45f9-a22c-8a32e5f75eb4": {
+    "id": "c93504d9-eb01-45f9-a22c-8a32e5f75eb4",
+    "brand": "奔驰",
+    "model": "E300L",
+    "year": "2024",
+    "color": "银色",
+    "price": "520000",
+    "status": "available",
+    "image": "/static/images/benz-e300.jpg"
+  }
+}

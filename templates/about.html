@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}关于我们 - 汽车销售平台{% endblock %}
+{% block content %}
+
+<section class="about-section">
+    <h2>关于我们</h2>
+    <p>
+        我们是一支专注于汽车交易与服务创新的专业团队，致力于为用户提供高效、安全、透明的购车体验。<br>
+        我们的使命是通过技术与数据，让购车流程更加智能化，让每一位用户都能找到最合适的座驾。
+    </p>
+
+    <!-- 预留团队图片 -->
+    <div class="team-photo">
+        <img src="{{ url_for('static', filename='images/team-placeholder.jpg') }}" alt="团队照片" width="424">
+    </div>
+
+    <p>
+        团队成员来自于互联网与汽车行业的多个领域，我们结合了专业的技术研发能力与深厚的行业理解，<br>
+        不断优化平台功能，提升服务质量。
+    </p>
+</section>
+
+{% endblock %}
+

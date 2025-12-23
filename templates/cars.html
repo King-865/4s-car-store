@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}车辆展示 - 汽车销售平台{% endblock %}
+{% block content %}
+
+<div class="container car-page">
+    <div class="filter-bar">
+        <h2><i class="fa-solid fa-car-side"></i> 精选车辆</h2>
+        <div class="filter-options">
+            <input type="text" placeholder="🔍 搜索品牌或车型..." id="searchBox" onkeyup="filterCars()">
+        </div>
+    </div>
+
+    <div class="car-grid" id="carGrid">
+        {% for car in cars %}
+        <div class="car-card">
+            <div class="car-image">
+                <img src="{{ car.image or url_for('static', filename='images/car-placeholder.jpg') }}" alt="{{ car.brand }} {{ car.model }}">
+                <span class="car-year"><i class="fa-regular fa-calendar"></i> {{ car.year }}</span>
+            </div>
+            <div class="car-info">
+                <h3><i class="fa-solid fa-car"></i> {{ car.brand }} {{ car.model }}</h3>
+                <p class="color"><i class="fa-solid fa-palette"></i> 颜色：{{ car.color }}</p>
+                <p class="price"><i class="fa-solid fa-yen-sign"></i> {{ car.price }}</p>
+                <button class="btn btn-buy" onclick="sellCar('{{ car.id }}')">
+                    <i class="fa-solid fa-cart-shopping"></i> 立即购买
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function filterCars() {
+    let input = document.getElementById("searchBox").value.toLowerCase();
+    let cards = document.querySelectorAll(".car-card");
+    cards.forEach(card => {
+        let text = card.innerText.toLowerCase();
+        card.style.display = text.includes(input) ? "" : "none";
+    });
+}
+</script>
+{% endblock %}
